@@ -1,6 +1,6 @@
 # husage
 
-**husage** stands for *harness usage*: subscription usage across AI coding harnesses. It is a quiet, keyboard-driven dashboard that shows how much of your Claude Code, Codex, and Cursor plan limits you have used and when they reset. Built with [Bubble Tea v2](https://github.com/charmbracelet/bubbletea) and Lip Gloss.
+**husage** stands for *harness usage*: subscription usage across AI coding harnesses. It is a quiet, keyboard-driven dashboard that shows how much of your Claude Code, Codex, and Cursor plan limits you have used and when they reset. Built with [Bubble Tea v2](https://github.com/charmbracelet/bubbletea) and [Lip Gloss v2](https://github.com/charmbracelet/lipgloss).
 
 ![husage showing two sample Claude subscriptions](docs/demo.png)
 
