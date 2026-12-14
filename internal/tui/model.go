@@ -360,9 +360,9 @@ func (m Model) bodyLines() []string {
 	if !m.loaded {
 		parts = append(parts, dim.Render("Reading your subscriptions…"))
 	} else if len(m.accounts) == 0 && m.err == nil {
-		help := "No subscription found.\n\nSign in with Claude Code, Codex or Cursor CLI, then press r.\n\nUse --claude-dir or --codex-home for additional profiles."
+		help := "No subscription found.\n\nSign in with Claude Code, Codex or Grok Build (Cursor) CLI, then press r.\n\nUse --claude-dir or --codex-home for additional profiles."
 		if m.profileActions != nil {
-			help = "No subscription found.\n\nPress a to add a Claude, Codex or existing Cursor profile.\n\nAlready logged in? Press r to refresh."
+			help = "No subscription found.\n\nPress a to add a Claude, Codex or existing Grok Build profile.\n\nAlready logged in? Press r to refresh."
 		}
 		parts = append(parts, accent.Bold(true).Render("Your subscriptions, in one place."), "", dim.Width(w).Render(help))
 	} else {
@@ -387,7 +387,7 @@ func (m Model) bodyLines() []string {
 func (m Model) View() tea.View {
 	w := m.contentWidth()
 	header := accent.Bold(true).Render("◈ husage") + dim.Render("  /  your coding subscriptions")
-	status := "Claude Code · Codex · Cursor"
+	status := "Claude Code · Codex · Grok Build"
 	if m.demo {
 		status += "  ·  DEMO"
 	}
@@ -716,10 +716,10 @@ func Snapshot(accounts []subscription.Account, width int, loc *time.Location, no
 	for i := range accounts {
 		accounts[i].RetryAt = time.Time{}
 	}
-	parts := []string{t.accent.Bold(true).Render("◈ husage") + t.dim.Render("  /  Claude Code · Codex · Cursor"), ""}
+	parts := []string{t.accent.Bold(true).Render("◈ husage") + t.dim.Render("  /  Claude Code · Codex · Grok Build"), ""}
 	parts = append(parts, t.renderAccounts(accounts, max(20, width), loc, now))
 	if len(accounts) == 0 {
-		parts = append(parts, "No subscription found. Sign in with Claude Code, Codex or Cursor CLI.")
+		parts = append(parts, "No subscription found. Sign in with Claude Code, Codex or Grok Build (Cursor) CLI.")
 	}
 	return strings.Join(parts, "\n")
 }

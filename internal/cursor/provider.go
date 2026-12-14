@@ -11,6 +11,11 @@ import (
 	"github.com/franciscocpg/husage/internal/subscription"
 )
 
+// DisplayName is the product name shown in the dashboard. Cursor was renamed
+// Grok Build in December 2026; profile entries, account IDs, cache paths and the
+// native CLI credentials keep their "cursor" names so existing setups still work.
+const DisplayName = "Grok Build"
+
 type Options struct {
 	Home               string
 	Optional, Disabled bool
@@ -49,7 +54,7 @@ func (p *Provider) Load(ctx context.Context) ([]subscription.Account, error) {
 		if p.opts.Optional && errors.Is(err, errNoLogin) {
 			return nil, nil
 		}
-		p.cached = []subscription.Account{{ID: "cursor:current", Provider: "Cursor", Name: "Cursor", Active: true, Source: "Cursor API", Error: err.Error()}}
+		p.cached = []subscription.Account{{ID: "cursor:current", Provider: DisplayName, Name: DisplayName, Active: true, Source: DisplayName + " API", Error: err.Error()}}
 		p.cached[0].Login = &subscription.LoginTarget{Provider: "cursor"}
 		p.cached[0].LoginRequired = errors.Is(err, errNoLogin)
 		return p.cached, nil
@@ -63,12 +68,12 @@ func (p *Provider) Load(ctx context.Context) ([]subscription.Account, error) {
 	}
 	p.credentialHash = hash
 	p.next = start.Add(subscription.FetchCooldown)
-	a := subscription.Account{ID: "cursor:current", Provider: "Cursor", Name: "Cursor", Active: true, Source: "Cursor API"}
+	a := subscription.Account{ID: "cursor:current", Provider: DisplayName, Name: DisplayName, Active: true, Source: DisplayName + " API"}
 	a.Login = &subscription.LoginTarget{Provider: "cursor"}
 	var id identity
 	err = p.call(ctx, "GetMe", token, &id)
 	if err == nil && !id.valid() {
-		err = errors.New("Cursor returned no account identity.")
+		err = errors.New("Grok Build returned no account identity.")
 	}
 	if err == nil {
 		a.ID, a.Email = id.key(), id.Email

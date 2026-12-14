@@ -174,6 +174,23 @@ func TestOptionalMissingAndDisabledCursor(t *testing.T) {
 	}
 }
 
+func TestShownAsGrokBuildWithCompatibleIdentifiers(t *testing.T) {
+	p := New(Options{Home: t.TempDir()})
+	p.token = func(context.Context, string) (string, error) { return "", errNoLogin }
+	a, err := p.Load(context.Background())
+	if err != nil || len(a) != 1 {
+		t.Fatal(a, err)
+	}
+	// The product was renamed, but saved profile entries, account IDs and cache
+	// keys still use "cursor" so existing installs keep working.
+	if a[0].Provider != "Grok Build" || a[0].Name != "Grok Build" || a[0].ID != "cursor:current" || a[0].Login == nil || a[0].Login.Provider != "cursor" || !a[0].LoginRequired {
+		t.Fatalf("%+v", a[0])
+	}
+	if path, _ := p.cachePath("cursor:1:2:3"); filepath.Base(filepath.Dir(path)) != "cursor" {
+		t.Fatal("usage cache moved", path)
+	}
+}
+
 func TestErrorsAreRedactedAndRedirectsRejected(t *testing.T) {
 	for _, status := range []int{401, 403, 429, 500, 302} {
 		p := New(Options{})
@@ -208,7 +225,7 @@ func TestNativeAuthFile(t *testing.T) {
 
 func TestCursorRemovalPersistsBeforeHiding(t *testing.T) {
 	p := New(Options{Home: t.TempDir()})
-	p.cached = []subscription.Account{{ID: "cursor:account", Provider: "Cursor"}}
+	p.cached = []subscription.Account{{ID: "cursor:account", Provider: DisplayName}}
 	if err := p.Remove("cursor:account", func([]string) error { return errors.New("locked") }); err == nil || p.opts.Disabled {
 		t.Fatal("failed save removed account")
 	}
@@ -245,7 +262,7 @@ func TestEnableRestoresCursorWithoutNewLoginOrBypassingCooldown(t *testing.T) {
 	if err := p.Enable(context.Background(), func() error { return errors.New("locked") }); err == nil || !p.opts.Disabled {
 		t.Fatal("failed save enabled provider")
 	}
-	p.cached = []subscription.Account{{ID: "cursor:existing", Provider: "Cursor"}}
+	p.cached = []subscription.Account{{ID: "cursor:existing", Provider: DisplayName}}
 	p.credentialHash = sha256.Sum256([]byte("existing-token"))
 	p.next = time.Now().Add(5 * time.Minute)
 	if err := p.Enable(context.Background(), save); err != nil || p.opts.Disabled || p.opts.Optional {

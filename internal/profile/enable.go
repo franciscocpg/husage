@@ -9,11 +9,11 @@ import (
 	"path/filepath"
 )
 
-// EnableCurrent restores the existing Cursor login in the selected profile list.
+// EnableCurrent restores the existing Grok Build (Cursor) login in the selected profile list.
 // No native login directory or credential is created or modified.
 func (s Store) EnableCurrent(ctx context.Context, path string) error {
 	if s.Kind() != "cursor" {
-		return errors.New("Restoring the current login is only supported for Cursor.")
+		return errors.New("Restoring the current login is only supported for Grok Build.")
 	}
 	if err := ctx.Err(); err != nil {
 		return err

@@ -81,8 +81,8 @@ func (m Model) loginLines() []string {
 				parts = append(parts, accent.Render(safe(line)))
 			}
 			parts = append(parts, "", dim.Render("This signs in to the existing profile. No new profile is added."))
-			if a.Provider == "Cursor" {
-				parts = append(parts, dim.Render("Cursor uses its shared native CLI account."))
+			if a.Login.Provider == "cursor" {
+				parts = append(parts, dim.Render("Grok Build uses its shared native CLI account."))
 			}
 			if m.loading {
 				parts = append(parts, dim.Render("Waiting for the current refresh to finish…"))

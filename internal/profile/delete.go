@@ -18,7 +18,7 @@ type stagedRemoval struct {
 }
 
 // Only direct named children of husage's Claude/Codex directory are owned by
-// husage. Default native homes, custom paths, and Cursor's shared login are kept.
+// husage. Default native homes, custom paths, and the shared Grok Build (Cursor) login are kept.
 func (s Store) stageRemoval(ctx context.Context, config string, targets map[string]bool) (*stagedRemoval, error) {
 	staged := &stagedRemoval{}
 	if s.Kind() != "claude" && s.Kind() != "codex" {

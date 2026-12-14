@@ -156,7 +156,7 @@ func run(args []string, out io.Writer) error {
 					return group.Remove(a.ID, func(paths []string) error { return store.Remove(ctx, removalPath, currentClaude, paths) })
 				case "Codex":
 					return codexGroup.Remove(a.ID, func(paths []string) error { return codexStore.Remove(ctx, removalPath, currentCodex, paths) })
-				case "Cursor":
+				case cursor.DisplayName:
 					return cursorProvider.Remove(a.ID, func(paths []string) error {
 						return cursorStore.Remove(ctx, removalPath, cursor.NativeDirectory(home), paths)
 					})
@@ -175,7 +175,7 @@ func run(args []string, out io.Writer) error {
 				}
 				return dir, err
 			}})
-		profileActions = append(profileActions, &tui.ProfileActions{Name: "Cursor", Kind: "cursor", Existing: true, ConfigPath: shownPath,
+		profileActions = append(profileActions, &tui.ProfileActions{Name: cursor.DisplayName, Kind: "cursor", Existing: true, ConfigPath: shownPath,
 			Register: func(ctx context.Context, _ string) (string, error) {
 				err := cursorProvider.Enable(ctx, func() error { return cursorStore.EnableCurrent(ctx, removalPath) })
 				if err != nil {

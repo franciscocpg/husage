@@ -367,10 +367,10 @@ func TestAddExistingCursorRequiresConfirmationAndRestoresSavedList(t *testing.T)
 	os.WriteFile(s.ConfigPath(), []byte(original), 0600)
 	calls := 0
 	failed := true
-	actions := &ProfileActions{Name: "Cursor", Kind: "cursor", Existing: true, ConfigPath: s.ConfigPath(), Register: func(ctx context.Context, _ string) (string, error) {
+	actions := &ProfileActions{Name: "Grok Build", Kind: "cursor", Existing: true, ConfigPath: s.ConfigPath(), Register: func(ctx context.Context, _ string) (string, error) {
 		calls++
 		if failed {
-			return "", errors.New("No Cursor CLI login found. Run cursor-agent login, then retry.")
+			return "", errors.New("No Grok Build (Cursor) CLI login found. Run cursor-agent login, then retry.")
 		}
 		if err := cursorStore.EnableCurrent(ctx, ""); err != nil {
 			return "", err
@@ -383,14 +383,14 @@ func TestAddExistingCursorRequiresConfirmationAndRestoresSavedList(t *testing.T)
 	m, _ = profileKey(m, tea.KeyEnter, "")
 	m, _ = profileKey(m, 'x', "x")
 	if len(m.profileName) != 0 {
-		t.Fatal("Cursor requested a new profile name")
+		t.Fatal("Grok Build requested a new profile name")
 	}
 	m, cmd := profileKey(m, tea.KeyEnter, "")
 	if cmd != nil || !m.confirmProfile || calls != 0 || m.profileLogin != nil {
 		t.Fatal("preview executed or required login")
 	}
 	view := ansi.Strip(strings.Join(m.profileLines(), "\n"))
-	if !strings.Contains(view, "existing Cursor account") || !strings.Contains(strings.ReplaceAll(view, "\n", ""), s.ConfigPath()) || strings.Contains(view, "Profile name") {
+	if !strings.Contains(view, "existing Grok Build account") || !strings.Contains(strings.ReplaceAll(view, "\n", ""), s.ConfigPath()) || strings.Contains(view, "Profile name") {
 		t.Fatal(view)
 	}
 	m, _ = profileKey(m, tea.KeyEscape, "")
@@ -416,7 +416,7 @@ func TestAddExistingCursorRequiresConfirmationAndRestoresSavedList(t *testing.T)
 		t.Fatal("failed add changed list")
 	}
 	failed = false
-	m.removed = map[string]bool{"Cursor\x00cursor:existing": true}
+	m.removed = map[string]bool{"Grok Build\x00cursor:existing": true}
 	m, cmd = profileKey(m, tea.KeyEnter, "")
 	next, reload := m.Update(cmd())
 	m = next.(Model)
@@ -434,12 +434,12 @@ func TestAddExistingCursorRequiresConfirmationAndRestoresSavedList(t *testing.T)
 }
 
 func TestProviderSelectionPrecedesProfileForm(t *testing.T) {
-	for index, name := range []string{"Claude", "Codex", "Cursor"} {
+	for index, name := range []string{"Claude", "Codex", "Grok Build"} {
 		t.Run(name, func(t *testing.T) {
 			m, s := profileModel(t)
 			providers := []*ProfileActions{m.profileActions,
 				{Name: "Codex", Kind: "codex", Directory: func(name string) string { return filepath.Join(s.Home, "codex", name) }},
-				{Name: "Cursor", Kind: "cursor", Existing: true},
+				{Name: "Grok Build", Kind: "cursor", Existing: true},
 			}
 			m = m.WithProfileProviders(providers)
 			m, cmd := profileKey(m, 'a', "a")
@@ -447,7 +447,7 @@ func TestProviderSelectionPrecedesProfileForm(t *testing.T) {
 				t.Fatal("a did not open provider selection")
 			}
 			view := ansi.Strip(m.View().Content)
-			for _, label := range []string{"Select a provider", "Claude", "Codex", "Cursor"} {
+			for _, label := range []string{"Select a provider", "Claude", "Codex", "Grok Build"} {
 				if !strings.Contains(view, label) {
 					t.Fatal("missing provider choice", view)
 				}
