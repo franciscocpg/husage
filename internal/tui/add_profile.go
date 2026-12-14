@@ -215,7 +215,7 @@ func (m Model) profileLines() []string {
 		if !m.confirmProfile {
 			parts = append(parts, dim.Render("Provider: "+m.profileActions.name()), "")
 		}
-		parts = append(parts, base.Render("Use the account already signed in to Cursor CLI."), dim.Render("Your native login and credentials will be kept."), "", dim.Render("Profile list:"), base.Render(safe(m.profileActions.configPath())), "")
+		parts = append(parts, base.Render("Use the account already signed in to the Grok Build (Cursor) CLI."), dim.Render("Your native login and credentials will be kept."), "", dim.Render("Profile list:"), base.Render(safe(m.profileActions.configPath())), "")
 		if m.confirmProfile {
 			parts = append(parts, accent.Render("Press Enter to add this account to husage."))
 		} else {

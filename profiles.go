@@ -31,7 +31,7 @@ func cursorProfile(home, profilesPath string) (cursor.Options, error) {
 	opts := cursor.Options{Home: home, Optional: dirs == nil, Disabled: dirs != nil && len(dirs) == 0}
 	for _, dir := range dirs {
 		if dir != "current" && filepath.Clean(expand(dir, home)) != filepath.Clean(cursor.NativeDirectory(home)) {
-			return opts, fmt.Errorf("Cursor currently supports the existing native CLI login; use directory current")
+			return opts, fmt.Errorf("Grok Build (Cursor) currently supports the existing native CLI login; use directory current")
 		}
 	}
 	return opts, nil

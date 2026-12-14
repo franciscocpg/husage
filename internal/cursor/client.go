@@ -17,7 +17,7 @@ import (
 
 const dashboardURL = "https://api2.cursor.sh/aiserver.v1.DashboardService/"
 
-var errRejected = errors.New("Cursor rejected this login. Open Cursor CLI to renew it, or run cursor-agent login, then press r.")
+var errRejected = errors.New("Grok Build rejected this login. Open the Grok Build (Cursor) CLI to renew it, or run cursor-agent login, then press r.")
 
 type transientError struct {
 	detail string
@@ -57,7 +57,7 @@ func (u usage) windows() ([]subscription.Window, error) {
 	if u.BillingCycleEnd != "" {
 		ms, err := u.BillingCycleEnd.Int64()
 		if err != nil || ms < 0 {
-			return nil, errors.New("Cursor returned an invalid billing cycle.")
+			return nil, errors.New("Grok Build returned an invalid billing cycle.")
 		}
 		if ms > 0 {
 			reset = time.UnixMilli(ms)
@@ -69,7 +69,7 @@ func (u usage) windows() ([]subscription.Window, error) {
 			return nil
 		}
 		if math.IsNaN(*percent) || math.IsInf(*percent, 0) || *percent < 0 {
-			return errors.New("Cursor returned an invalid usage percentage.")
+			return errors.New("Grok Build returned an invalid usage percentage.")
 		}
 		windows = append(windows, subscription.Window{Label: label, Used: *percent, ResetsAt: reset})
 		return nil
@@ -96,17 +96,17 @@ func (u usage) windows() ([]subscription.Window, error) {
 		}
 	}
 	if len(windows) == 0 {
-		return nil, errors.New("Cursor did not report percentage-based usage limits for this plan. Check cursor.com/dashboard for spend details.")
+		return nil, errors.New("Grok Build did not report percentage-based usage limits for this plan. Check cursor.com/dashboard for spend details.")
 	}
 	return windows, nil
 }
 
-// These are read-only Connect RPCs used by Cursor CLI's usage display. No agent
+// These are read-only Connect RPCs used by the Cursor-era CLI's usage display. No agent
 // session or inference request is created, and no billing setting is changed.
 func (p *Provider) call(ctx context.Context, method, token string, result any) error {
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, p.url+method, bytes.NewBufferString("{}"))
 	if err != nil {
-		return errors.New("Cannot prepare Cursor usage request.")
+		return errors.New("Cannot prepare Grok Build usage request.")
 	}
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
@@ -114,7 +114,7 @@ func (p *Provider) call(ctx context.Context, method, token string, result any) e
 	req.Header.Set("User-Agent", "husage/0.1.0")
 	resp, err := p.client.Do(req)
 	if err != nil {
-		return transientError{"Cannot reach Cursor usage. Retrying in 5 minutes.", "API unreachable"}
+		return transientError{"Cannot reach Grok Build usage. Retrying in 5 minutes.", "API unreachable"}
 	}
 	defer resp.Body.Close()
 	switch resp.StatusCode {
@@ -131,16 +131,16 @@ func (p *Provider) call(ctx context.Context, method, token string, result any) e
 		if retry := p.now().Add(delay); retry.After(p.next) {
 			p.next = retry
 		}
-		return transientError{fmt.Sprintf("Cursor rate limit; retry after %s.", p.next.Local().Format("3:04pm")), "rate limited"}
+		return transientError{fmt.Sprintf("Grok Build rate limit; retry after %s.", p.next.Local().Format("3:04pm")), "rate limited"}
 	default:
-		detail := fmt.Sprintf("Cursor usage unavailable (HTTP %d). Retrying in 5 minutes.", resp.StatusCode)
+		detail := fmt.Sprintf("Grok Build usage unavailable (HTTP %d). Retrying in 5 minutes.", resp.StatusCode)
 		if resp.StatusCode >= 500 {
 			return transientError{detail, "API temporarily unavailable"}
 		}
 		return errors.New(detail)
 	}
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(result); err != nil {
-		return errors.New("Cursor returned an invalid usage response.")
+		return errors.New("Grok Build returned an invalid usage response.")
 	}
 	return nil
 }

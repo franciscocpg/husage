@@ -1,4 +1,6 @@
-// Package cursor reads the signed-in Cursor CLI account and subscription usage.
+// Package cursor reads the signed-in Grok Build (formerly Cursor) CLI account
+// and subscription usage. The package keeps its old name because the CLI login,
+// Keychain item and API host are still Cursor's.
 package cursor
 
 import (
@@ -14,7 +16,7 @@ import (
 	"time"
 )
 
-var errNoLogin = errors.New("No Cursor CLI login found. Run cursor-agent login, then press r.")
+var errNoLogin = errors.New("No Grok Build (Cursor) CLI login found. Run cursor-agent login, then press r.")
 
 // NativeDirectory identifies the CLI's file credential location, not its
 // CURSOR_CONFIG_DIR settings override (which does not isolate credentials).
@@ -53,7 +55,7 @@ func readToken(ctx context.Context, directory string) (string, error) {
 			if errors.As(err, &exit) && exit.ExitCode() == 44 {
 				return "", errNoLogin
 			}
-			return "", errors.New("Cannot read Cursor's Keychain login. Unlock Keychain and retry.")
+			return "", errors.New("Cannot read the Grok Build (Cursor) Keychain login. Unlock Keychain and retry.")
 		}
 		token := strings.TrimSpace(string(data))
 		if token == "" {
@@ -70,14 +72,14 @@ func readTokenFile(path string) (string, error) {
 		return "", errNoLogin
 	}
 	if err != nil {
-		return "", errors.New("Cannot read Cursor CLI credentials.")
+		return "", errors.New("Cannot read Grok Build (Cursor) CLI credentials.")
 	}
 	defer f.Close()
 	var auth struct {
 		AccessToken string `json:"accessToken"`
 	}
 	if json.NewDecoder(io.LimitReader(f, 1<<20)).Decode(&auth) != nil {
-		return "", errors.New("Cursor CLI credentials are invalid. Run cursor-agent login again.")
+		return "", errors.New("Grok Build (Cursor) CLI credentials are invalid. Run cursor-agent login again.")
 	}
 	if auth.AccessToken == "" {
 		return "", errNoLogin

@@ -50,7 +50,7 @@ homebrew_casks:
       name: husage
       branch: main
     directory: Casks
-    caveats: "Install the native Claude, Codex, or Cursor CLI for the accounts you want to monitor."
+    caveats: "Install the native Claude, Codex, or Grok Build (Cursor) CLI for the accounts you want to monitor."
     # Use the declarative Homebrew hook until GoReleaser supports install_steps.
     # https://github.com/goreleaser/goreleaser/pull/6873
     custom_block: |

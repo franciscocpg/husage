@@ -1,12 +1,12 @@
 # husage
 
-**husage** stands for *harness usage*: subscription usage across AI coding harnesses. It is a quiet, keyboard-driven dashboard that shows how much of your Claude Code, Codex, and Cursor plan limits you have used and when they reset. Built with [Bubble Tea v2](https://github.com/charmbracelet/bubbletea) and [Lip Gloss v2](https://github.com/charmbracelet/lipgloss).
+**husage** stands for *harness usage*: subscription usage across AI coding harnesses. It is a quiet, keyboard-driven dashboard that shows how much of your Claude Code, Codex, and Grok Build (formerly Cursor) plan limits you have used and when they reset. Built with [Bubble Tea v2](https://github.com/charmbracelet/bubbletea) and [Lip Gloss v2](https://github.com/charmbracelet/lipgloss).
 
 ![husage showing two sample Claude subscriptions](docs/demo.png)
 
 ## Install
 
-Install the native Claude, Codex, or Cursor CLI for the subscriptions you want to monitor. Release binaries do not require Go.
+Install the native Claude, Codex, or Grok Build (Cursor) CLI for the subscriptions you want to monitor. Release binaries do not require Go.
 
 ### Curl (Linux and macOS)
 
@@ -68,7 +68,7 @@ The dashboard shows account names, email addresses, the active login for each pr
 
 | Key | Action |
 | --- | --- |
-| `a` | Add a Claude/Codex profile or restore the existing Cursor account (choose the provider first) |
+| `a` | Add a Claude/Codex profile or restore the existing Grok Build account (choose the provider first) |
 | `c` | Edit configuration |
 | `d` | Select and remove a subscription from husage |
 | `r` | Refresh data |
@@ -119,7 +119,7 @@ To find out why a renewal keeps failing, launch with `--debug`. husage then appe
 
 Press **l**, select a subscription with **↑ / ↓**, and press **Enter** to review its native login command. Profiles that require login are selected first. Press **Enter again** to run the command; **Esc** returns to the dashboard without running it.
 
-Claude and Codex reuse the selected profile's existing configuration, including Claude's separate secure-storage override when present. Cursor signs in to its shared native CLI account. This flow does not add entries to `profiles.json`, create another profile, or delete credentials. The native CLI manages its login files.
+Claude and Codex reuse the selected profile's existing configuration, including Claude's separate secure-storage override when present. Grok Build signs in to its shared native CLI account. This flow does not add entries to `profiles.json`, create another profile, or delete credentials. The native CLI manages its login files.
 
 Background refreshes pause while the login screen is open, and login waits for any refresh already in progress. On success, husage returns to the dashboard and refreshes that profile immediately, bypassing only its cooldown. If login fails or is cancelled, cached usage remains available; press **Enter** to retry or **Esc** to return. The action is unavailable in demo mode and for providers without a supported login command.
 
@@ -133,11 +133,11 @@ Names accept 1–48 letters, numbers, dashes, or underscores and must start with
 
 Claude and Codex profile creation always saves to the default `~/.config/husage/profiles.json`, including when the current view was launched with `--profiles`, `--claude-dir`, or `--codex-home`. Those overrides continue to control future launches when explicitly supplied. Demo mode stays read-only and does not offer profile creation.
 
-For Cursor, press **a**, choose **Cursor** with **↑ / ↓** and press **Enter**, then press **Enter** to review and **Enter again** to add the existing CLI account. No profile name or new login is required. husage checks that native credentials exist, clears the Cursor disabled marker, and saves a `current` entry in the selected profile list (`--profiles`, if supplied, otherwise the default). The account returns immediately without restarting. If you are signed out, run `cursor-agent login` in another terminal and retry; failed checks or saves leave the list unchanged.
+For Grok Build, press **a**, choose **Grok Build** with **↑ / ↓** and press **Enter**, then press **Enter** to review and **Enter again** to add the existing CLI account. No profile name or new login is required. husage checks that native credentials exist, clears the Grok Build (`cursor`) disabled marker, and saves a `current` entry in the selected profile list (`--profiles`, if supplied, otherwise the default). The account returns immediately without restarting. If you are signed out, run `cursor-agent login` in another terminal and retry; failed checks or saves leave the list unchanged.
 
 ## Remove a subscription
 
-Press **d**, use **↑ / ↓** (or **k / j**) to select a subscription, then press **Enter** to review and **Enter again** to confirm. **Esc** cancels. husage removes every profile currently represented by that card from the dashboard and its saved profile list. For Claude and Codex, named profile directories under `~/.config/husage/claude/` and `~/.config/husage/codex/` are permanently deleted, including credentials and session files. You can then add the same name and log in again. Default native homes, externally supplied directories, Cursor’s shared login, Keychain items, and usage caches are kept. The confirmation screen explains the deletion. Failed saves restore staged directories and keep the subscription visible; directory cleanup failures show an error with the remaining path for retry.
+Press **d**, use **↑ / ↓** (or **k / j**) to select a subscription, then press **Enter** to review and **Enter again** to confirm. **Esc** cancels. husage removes every profile currently represented by that card from the dashboard and its saved profile list. For Claude and Codex, named profile directories under `~/.config/husage/claude/` and `~/.config/husage/codex/` are permanently deleted, including credentials and session files. You can then add the same name and log in again. Default native homes, externally supplied directories, Grok Build’s shared login, Keychain items, and usage caches are kept. The confirmation screen explains the deletion. Failed saves restore staged directories and keep the subscription visible; directory cleanup failures show an error with the remaining path for retry.
 
 Removal updates `~/.config/husage/profiles.json`, or the list selected with `--profiles`. Explicit `--claude-dir` and `--codex-home` flags can show a removed subscription again on a future launch; omit those flags to use the saved list. A profile supplied only through a flag is removed from the running dashboard without altering unrelated saved entries.
 
@@ -198,27 +198,31 @@ Cards show the home name, ChatGPT plan, account email, usage percentages, and re
 
 Codex polls each home about once every five minutes. Changes to file-based `auth.json` are detected on the next reload without reading or displaying token contents; keychain-only login changes are picked up on the next scheduled poll. App-server may update its normal native state/logs and renew credentials while serving these account requests. Its protocol is evolving; the integration was verified with Codex CLI 0.155.0.
 
-## Cursor subscriptions
+## Grok Build subscriptions
 
-husage automatically discovers the **existing signed-in Cursor CLI account** and shows it in a Cursor section. If you have not logged into the CLI yet, run:
+Cursor was [renamed Grok Build](https://grok.com/news/cursor-is-now-grok-build) in December 2026. husage shows it as Grok Build, but the CLI login, credentials, API host and the `cursor` profile entries below keep their Cursor names, so existing setups keep working without changes.
+
+husage automatically discovers the **existing signed-in Grok Build (Cursor) CLI account** and shows it in a Grok Build section. If you have not logged into the CLI yet, run:
 
 ```sh
 cursor-agent login
 ```
 
-Then launch `./bin/husage` (or press **r** if it is already open). This uses the CLI login, not the Cursor editor's separate credential store. Browser login is described in [Cursor's authentication documentation](https://cursor.com/docs/cli/reference/authentication).
+Then launch `./bin/husage` (or press **r** if it is already open). This uses the CLI login, not the desktop app's separate credential store. Browser login is described in [Cursor's authentication documentation](https://cursor.com/docs/cli/reference/authentication).
 
-On macOS, husage reads the native `cursor-access-token` Keychain item for `cursor-user`. File credentials use the native `auth.json`: `~/.cursor/` on macOS when `AGENT_CLI_CREDENTIAL_STORE=file`, `$XDG_CONFIG_HOME/cursor/` or `~/.config/cursor/` on Linux, and `%APPDATA%/Cursor/` on Windows. husage does not copy tokens or modify native credentials. Expired logins must be renewed by Cursor CLI; the card explains how to log in again.
+husage reads the login written by the Cursor CLI (`cursor-agent`, also installed as `agent`). It does not read the login of the new unified `grok` CLI, which signs in with a Grok or X account and stores it under `~/.grok/`. If `cursor-agent --version` prints `grok 2.x`, your `cursor-agent` now runs that CLI, and husage may not see logins made with it.
 
-The adapter uses the same read-only `GetMe`, `GetCurrentPeriodUsage`, and `GetPlanInfo` RPCs used by Cursor CLI, via `api2.cursor.sh`. These are internal endpoints, verified against Cursor CLI `2026.09.15-d2fe57e`, and may change. No agent session is started, no inference is requested, and no billing setting is changed.
+On macOS, husage reads the native `cursor-access-token` Keychain item for `cursor-user`. File credentials use the native `auth.json`: `~/.cursor/` on macOS when `AGENT_CLI_CREDENTIAL_STORE=file`, `$XDG_CONFIG_HOME/cursor/` or `~/.config/cursor/` on Linux, and `%APPDATA%/Cursor/` on Windows. husage does not copy tokens or modify native credentials. Expired logins must be renewed by the CLI; the card explains how to log in again.
 
-Cards show the team/plan, included usage, Auto and API-model usage when reported, and the billing-cycle reset date. Cursor's reported percentages take precedence over spend/limit calculations because the usage pools may have different allowances. A fixed individual on-demand limit is shown when available. Unknown or unlimited budgets are not invented as percentage bars; plans without percentage-based limits show a message directing you to the Cursor dashboard.
+The adapter uses the same read-only `GetMe`, `GetCurrentPeriodUsage`, and `GetPlanInfo` RPCs used by the CLI, via `api2.cursor.sh`. These are internal endpoints, verified against Cursor CLI `2026.09.15-d2fe57e`, and may change. No agent session is started, no inference is requested, and no billing setting is changed.
+
+Cards show the team/plan, included usage, Auto and API-model usage when reported, and the billing-cycle reset date. Reported percentages take precedence over spend/limit calculations because the usage pools may have different allowances. A fixed individual on-demand limit is shown when available. Unknown or unlimited budgets are not invented as percentage bars; plans without percentage-based limits show a message directing you to the dashboard at `cursor.com/dashboard`.
 
 Usage is cached for five minutes, with longer server `Retry-After` delays respected. Successful usage is persisted under `~/.cache/husage/cursor/`, keyed by the verified user/team identity. A failed usage request can show this data with a stale warning. An initial identity request failure after restart cannot use the disk cache until the account is verified. A changed login clears the in-memory cache; signing out clears displayed usage.
 
-Use **d** to remove Cursor from husage while keeping its native login. To restore it, use **a → select Cursor → Enter → Enter → Enter**. You can also add `{"provider":"cursor","directory":"current"}` to your profile list. A `{"provider":"cursor","disabled":true}` marker suppresses automatic discovery until an explicit entry is added or the marker is removed.
+Use **d** to remove Grok Build from husage while keeping its native login. To restore it, use **a → select Grok Build → Enter → Enter → Enter**. You can also add `{"provider":"cursor","directory":"current"}` to your profile list. A `{"provider":"cursor","disabled":true}` marker suppresses automatic discovery until an explicit entry is added or the marker is removed. The provider value stays `cursor` after the rename.
 
-The **a** flow restores the current Cursor CLI account. Separate Cursor logins are not supported: `CURSOR_CONFIG_DIR` changes settings but does not isolate native credentials. Claude and Codex keep their existing multiple-profile flows.
+The **a** flow restores the current CLI account. Separate Grok Build logins are not supported: `CURSOR_CONFIG_DIR` changes settings but does not isolate native credentials. Claude and Codex keep their existing multiple-profile flows.
 
 ## Options
 
@@ -247,7 +251,7 @@ make build
 
 GitHub Actions runs these checks on pushes to `main` and on pull requests, using the Go version in `go.mod`. Lint checks formatting with `gofmt` and runs `go vet`. CI also validates the GoReleaser configuration. Build and race-enabled tests run on Linux and macOS. The workflow follows [GitHub's Go CI guide](https://docs.github.com/pt/actions/tutorials/build-and-test-code/go).
 
-The `internal/subscription.Provider` interface separates acquisition from rendering. Add another harness by implementing `Load(context.Context)` and returning account names, usage windows, timestamps, and source/error information. The adapters live in `internal/claude`, `internal/codex`, and `internal/cursor`; the Bubble Tea model lives in `internal/tui`.
+The `internal/subscription.Provider` interface separates acquisition from rendering. Add another harness by implementing `Load(context.Context)` and returning account names, usage windows, timestamps, and source/error information. The adapters live in `internal/claude`, `internal/codex`, and `internal/cursor` (Grok Build); the Bubble Tea model lives in `internal/tui`.
 
 Tests cover installer platform detection, checksum verification, failed-install preservation and cleanup, native Claude account discovery, multiple organizations sharing an email, profile lists and overrides, credential isolation, partial failures, duplicate subscriptions, missing and malformed metadata, scoped model limits, refresh cooldowns, rate-limit backoff, terminal widths, scrolling, timezone conversion, and keeping standard error off the dashboard on macOS. The UI has also been exercised in a real PTY for resize, refresh, scrolling, and clean terminal restoration.
 

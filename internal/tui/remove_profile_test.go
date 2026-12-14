@@ -102,12 +102,12 @@ func TestRemovalViewBoundsAndReadonlyDemo(t *testing.T) {
 }
 
 func TestRemovalExplainsManagedDirectoryDeletion(t *testing.T) {
-	for _, provider := range []string{"Claude Code", "Codex", "Cursor"} {
+	for _, provider := range []string{"Claude Code", "Codex", "Grok Build"} {
 		m := New(context.Background(), subscription.Demo{}, time.Minute, time.UTC, false).WithRemoveActions(&RemoveActions{Path: "/profiles.json"})
 		m.removeChoices = []subscription.Account{{Provider: provider, Name: "work"}}
 		m.removeConfirm = true
 		text := ansi.Strip(strings.Join(m.removeLines(), "\n"))
-		if strings.Contains(text, "permanently deleted") != (provider != "Cursor") {
+		if strings.Contains(text, "permanently deleted") != (provider != "Grok Build") {
 			t.Fatal("incorrect removal warning", text)
 		}
 	}

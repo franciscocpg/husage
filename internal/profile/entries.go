@@ -29,7 +29,7 @@ func ParseEntries(data []byte) ([]Entry, error) {
 			}
 		}
 		if entry.Provider != "claude" && entry.Provider != "codex" && entry.Provider != "cursor" {
-			return nil, errors.New("Profile provider must be claude, codex or cursor.")
+			return nil, errors.New("Profile provider must be claude, codex or cursor (Grok Build).")
 		}
 		// A provider marker prevents automatic discovery after its last
 		// subscription is removed. It is not a native login directory.
