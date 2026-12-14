@@ -6,26 +6,26 @@ cask "husage" do
     end
   end
 
-  version "0.4.2"
+  version "0.4.3"
 
   on_macos do
     on_intel do
-      sha256 "0104e3d803888f83e0139e13a16e7c8d99d9ca33e6001591ccaaf1d5e5e17bdd"
+      sha256 "73eed827a482f84befdc1522be0e23c6423a18dedee36f3a387062d4f3dc3375"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_darwin_amd64.tar.gz"
     end
     on_arm do
-      sha256 "1d9f56836f443724bee07c8a86f2da2d36df99ea046de8b6265cff6b8c6b03d2"
+      sha256 "1f54249f173e0bebba6a54d280faba5fb3948702371ebd6fc5e2a2bf75d1fd56"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_darwin_arm64.tar.gz"
     end
   end
 
   on_linux do
     on_intel do
-      sha256 "9fef8f535e0555c68c5aafe9525fd88eda4a57c457b70d1b364adbaa87d83252"
+      sha256 "552d6987146d62d922294a259d0b2a9d07e426d1d96f47e7e30caa955749947f"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_linux_amd64.tar.gz"
     end
     on_arm do
-      sha256 "fa0d41295cb1fd84a022b44aa8bc5fe8c5294534a23345746822892e5f483285"
+      sha256 "e67ae7a5bdb87daaf72182cbc6d347bb53edba118b458f26f35a0526282cdf19"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_linux_arm64.tar.gz"
     end
   end
@@ -43,6 +43,6 @@ cask "husage" do
   # No zap stanza required
 
   caveats <<~EOS
-    Install the native Claude, Codex, or Cursor CLI for the accounts you want to monitor.
+    Install the native Claude, Codex, or Grok Build (Cursor) CLI for the accounts you want to monitor.
   EOS
 end
