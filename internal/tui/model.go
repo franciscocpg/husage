@@ -611,7 +611,15 @@ func (t theme) renderAccountSized(a subscription.Account, width, height int, loc
 		if i > 0 {
 			parts = append(parts, "")
 		}
-		parts = append(parts, t.base.Bold(true).Render(safe(w.Label)), t.renderBar(w.Used, inner), t.dim.Render(resetText(w.ResetsAt, loc, now)))
+		elapsed, paced := w.Elapsed(now)
+		reset := t.dim.Render(resetText(w.ResetsAt, loc, now))
+		if paced {
+			// Explain the marker only when it fits, so cards keep one reset line.
+			if text := reset + t.dim.Render(" · ") + t.base.Render(paceMarker) + t.dim.Render(" "+paceText(w, now)); lipgloss.Width(text) <= inner {
+				reset = text
+			}
+		}
+		parts = append(parts, t.base.Bold(true).Render(safe(w.Label)), t.renderBar(w.Used, inner, elapsed, paced), reset)
 	}
 	if a.Warning != "" {
 		parts = append(parts, "", t.base.Foreground(t.amber).Width(inner).Render(safe(a.Warning)))
@@ -638,7 +646,11 @@ func (t theme) renderAccountSized(a subscription.Account, width, height int, loc
 	return t.base.Border(lipgloss.RoundedBorder()).BorderForeground(border).BorderBackground(t.bg).Padding(0, 2).Width(width).Height(height).Render(strings.Join(parts, "\n"))
 }
 
-func (t theme) renderBar(used float64, width int) string {
+// paceMarker marks how much of the window has passed. Usage filled past it is
+// running ahead of the pace that would last until the reset.
+const paceMarker = "┃"
+
+func (t theme) renderBar(used float64, width int, elapsed float64, paced bool) string {
 	if math.IsNaN(used) || math.IsInf(used, 0) {
 		return t.dim.Render("Usage unavailable")
 	}
@@ -652,7 +664,37 @@ func (t theme) renderBar(used float64, width int) string {
 	} else if used >= 75 {
 		fill = t.amber
 	}
-	return t.base.Foreground(fill).Render(strings.Repeat("█", filled)) + t.base.Foreground(t.track).Render(strings.Repeat("░", w-filled)) + t.base.Render(label)
+	cells := func(from, to int) string {
+		mid := min(max(from, filled), to)
+		return t.base.Foreground(fill).Render(strings.Repeat("█", mid-from)) + t.base.Foreground(t.track).Render(strings.Repeat("░", to-mid))
+	}
+	if !paced || w < 2 {
+		return cells(0, w) + t.base.Render(label)
+	}
+	marker := min(w-1, int(math.Max(0, elapsed)*float64(w)))
+	return cells(0, marker) + t.base.Bold(true).Render(paceMarker) + cells(marker+1, w) + t.base.Render(label)
+}
+
+// paceText says where the marker stands: elapsed time for windows shorter than
+// two days, otherwise the current day of the window.
+func paceText(w subscription.Window, now time.Time) string {
+	length, elapsed := w.ResetsAt.Sub(w.StartsAt), now.Sub(w.StartsAt)
+	if length >= 48*time.Hour {
+		days := int(math.Round(length.Hours() / 24))
+		return fmt.Sprintf("day %d of %d", min(days, int(elapsed/(24*time.Hour))+1), days)
+	}
+	return durationText(elapsed) + " of " + durationText(length)
+}
+
+func durationText(d time.Duration) string {
+	hours, minutes := int(d.Hours()), int(d.Minutes())%60
+	switch {
+	case hours == 0:
+		return fmt.Sprintf("%dm", minutes)
+	case minutes == 0:
+		return fmt.Sprintf("%dh", hours)
+	}
+	return fmt.Sprintf("%dh %dm", hours, minutes)
 }
 
 func resetText(t time.Time, loc *time.Location, now time.Time) string {

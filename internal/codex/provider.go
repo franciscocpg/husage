@@ -81,6 +81,9 @@ func (r rateLimits) windows() ([]subscription.Window, error) {
 			window := subscription.Window{Label: label, Used: *w.Used}
 			if w.Reset != nil && *w.Reset > 0 {
 				window.ResetsAt = time.Unix(*w.Reset, 0)
+				if w.Minutes != nil {
+					window.StartsAt = subscription.StartBefore(window.ResetsAt, time.Duration(*w.Minutes)*time.Minute)
+				}
 			}
 			windows = append(windows, window)
 		}
