@@ -64,6 +64,39 @@ func TestUsageWindowsUseReportedPercentagesAndMilliseconds(t *testing.T) {
 	}
 }
 
+func TestBillingCycleStartPlacesPaceWithoutFailingReads(t *testing.T) {
+	end := time.UnixMilli(1792256348000)
+	for _, tc := range []struct {
+		start string
+		want  time.Time
+	}{
+		{`"1789577948000"`, time.UnixMilli(1789577948000)},
+		{`1789577948000`, time.UnixMilli(1789577948000)},
+		{`"2026-09-16T16:59:08Z"`, time.Date(2026, 9, 16, 16, 59, 8, 0, time.UTC)},
+		{`"1792256348000"`, time.Time{}}, // Not before the end.
+		{`"1700000000000"`, time.Time{}}, // Longer than any billing cycle.
+		{`"bad"`, time.Time{}},
+		{`{}`, time.Time{}},
+		{`null`, time.Time{}},
+	} {
+		var u usage
+		if err := json.Unmarshal([]byte(`{"billingCycleStart":`+tc.start+`,"billingCycleEnd":"1792256348000","planUsage":{"totalPercentUsed":5}}`), &u); err != nil {
+			t.Fatal(tc.start, err)
+		}
+		w, err := u.windows()
+		if err != nil || len(w) != 1 || !w[0].StartsAt.Equal(tc.want) || !w[0].ResetsAt.Equal(end) {
+			t.Fatal(tc.start, w, err)
+		}
+	}
+	var u usage
+	if err := json.Unmarshal([]byte(`{"billingCycleStart":"1789577948000","planUsage":{"totalPercentUsed":5}}`), &u); err != nil {
+		t.Fatal(err)
+	}
+	if w, err := u.windows(); err != nil || !w[0].StartsAt.IsZero() {
+		t.Fatal("start without an end", w, err)
+	}
+}
+
 func TestCacheCooldownFailuresAndAccountIsolation(t *testing.T) {
 	home := t.TempDir()
 	now := time.Date(2026, 9, 19, 12, 0, 0, 0, time.UTC)

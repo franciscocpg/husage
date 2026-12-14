@@ -14,7 +14,27 @@ const (
 type Window struct {
 	Label    string    `json:"label"`
 	Used     float64   `json:"used_percent"`
+	StartsAt time.Time `json:"starts_at,omitzero"` // Start of the period that ends at ResetsAt, when known.
 	ResetsAt time.Time `json:"resets_at,omitzero"`
+}
+
+// Elapsed reports the fraction of the window that has passed at now, from 0 to
+// 1. It is false when the start or reset is unknown, or now is outside the
+// window, so a stale or unbounded window never shows a pace.
+func (w Window) Elapsed(now time.Time) (float64, bool) {
+	if w.StartsAt.IsZero() || w.ResetsAt.IsZero() || !w.StartsAt.Before(w.ResetsAt) || now.Before(w.StartsAt) || !now.Before(w.ResetsAt) {
+		return 0, false
+	}
+	return float64(now.Sub(w.StartsAt)) / float64(w.ResetsAt.Sub(w.StartsAt)), true
+}
+
+// StartBefore returns the start of a fixed-length window that resets at reset,
+// or the zero time when the reset is unknown.
+func StartBefore(reset time.Time, length time.Duration) time.Time {
+	if reset.IsZero() || length <= 0 {
+		return time.Time{}
+	}
+	return reset.Add(-length)
 }
 
 type Account struct {

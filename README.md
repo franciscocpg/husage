@@ -66,6 +66,8 @@ husage --demo
 
 The dashboard shows account names, email addresses, the active login for each provider, session usage, weekly usage, and model-specific limits when available. Subscriptions are grouped into provider sections with a heading and subscription count. Cards from the same provider appear side by side when space allows, with equal heights within each row. Extra cards wrap to another row; narrow terminals stack the cards vertically. Reset times use your system timezone. Usage bars turn amber at 75% and rose at 90%.
 
+A vertical marker (`┃`) on each bar shows how much of that window has passed, such as 1h 8m of a 5-hour session or day 2 of a 7-day week. It is a pace guide: if the filled bar stays before the marker, usage is on track to last until the reset; if it passes the marker, you are using the limit faster than time is passing. When the card is wide enough, the reset line repeats the marker's position, as in **Resets 11:20pm (America/Sao_Paulo) · ┃ 1h 8m of 5h**. Claude session and weekly windows use their fixed five-hour and seven-day lengths, and Codex uses each window's reported duration. Grok Build shows the marker only when its usage response includes the billing cycle start; otherwise no pace is guessed. Windows without a reset time, or whose reset has already passed, show no marker. `--json` reports each window's start as `starts_at` when known.
+
 | Key | Action |
 | --- | --- |
 | `a` | Add a Claude/Codex profile or restore the existing Grok Build account (choose the provider first) |

@@ -389,3 +389,64 @@ func TestProviderSectionsKeepMixedAccountsTogether(t *testing.T) {
 		t.Fatal("single-provider view includes an empty group or incorrect count")
 	}
 }
+
+func TestPaceMarkerShowsElapsedShareOfWindow(t *testing.T) {
+	loc := time.FixedZone("America/Sao_Paulo", -3*60*60)
+	start := time.Date(2026, 12, 14, 18, 20, 0, 0, time.UTC)
+	session := subscription.Window{Label: "Current session", Used: 16, StartsAt: start, ResetsAt: start.Add(5 * time.Hour)}
+	week := subscription.Window{Label: "Current week", Used: 6, StartsAt: start.Add(-26 * time.Hour), ResetsAt: start.Add(-26*time.Hour + 7*24*time.Hour)}
+	now := start.Add(68 * time.Minute)
+
+	// 40 columns of bar plus " 16% used": the marker sits in cell 9 (22.7%).
+	bar := ansi.Strip(dashboard.renderBar(session.Used, 50, 0.227, true))
+	if got := []rune(bar); len(got) != 50 || string(got[9]) != paceMarker || strings.Count(bar, paceMarker) != 1 || !strings.HasSuffix(bar, " 16% used") {
+		t.Fatalf("%q", bar)
+	}
+	// Usage ahead of pace keeps the marker inside the filled cells.
+	if got := []rune(ansi.Strip(dashboard.renderBar(80, 50, 0.5, true))); string(got[20]) != paceMarker || string(got[19]) != "█" || string(got[21]) != "█" {
+		t.Fatalf("%q", string(got))
+	}
+	for _, elapsed := range []float64{0, 1, 1.5} {
+		if bar := ansi.Strip(dashboard.renderBar(10, 50, elapsed, true)); strings.Count(bar, paceMarker) != 1 || len([]rune(bar)) != 50 {
+			t.Fatalf("elapsed %v: %q", elapsed, bar)
+		}
+	}
+	if strings.Contains(ansi.Strip(dashboard.renderBar(10, 50, 0.5, false)), paceMarker) {
+		t.Fatal("marker without a known window")
+	}
+
+	if got := paceText(session, now); got != "1h 8m of 5h" {
+		t.Fatal(got)
+	}
+	if got := paceText(week, now); got != "day 2 of 7" {
+		t.Fatal(got)
+	}
+	month := subscription.Window{StartsAt: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC), ResetsAt: time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)}
+	if got := paceText(month, time.Date(2026, 12, 14, 23, 0, 0, 0, time.UTC)); got != "day 14 of 31" {
+		t.Fatal(got)
+	}
+	if got := paceText(session, start.Add(30*time.Second)); got != "0m of 5h" {
+		t.Fatal(got)
+	}
+
+	a := subscription.Account{Name: "Max", Source: "Claude API", UpdatedAt: now, Windows: []subscription.Window{session, week, {Label: "Included usage", Used: 5, ResetsAt: week.ResetsAt}}}
+	view := ansi.Strip(dashboard.renderAccount(a, 100, loc, now))
+	for _, text := range []string{"Resets 8:20pm (America/Sao_Paulo) · " + paceMarker + " 1h 8m of 5h", "Resets Dec 20 at 1:20pm (America/Sao_Paulo) · " + paceMarker + " day 2 of 7"} {
+		if !strings.Contains(view, text) {
+			t.Fatalf("missing %q:\n%s", text, view)
+		}
+	}
+	if strings.Count(view, paceMarker) != 4 {
+		t.Fatalf("a window without a start shows a pace:\n%s", view)
+	}
+	// Narrow cards keep one reset line and drop only the explanation.
+	narrow := dashboard.renderAccount(a, 40, loc, now)
+	a.Windows[0].StartsAt, a.Windows[1].StartsAt = time.Time{}, time.Time{}
+	if lipgloss.Height(narrow) != lipgloss.Height(dashboard.renderAccount(a, 40, loc, now)) || strings.Contains(ansi.Strip(narrow), "day 2 of 7") || strings.Count(ansi.Strip(narrow), paceMarker) < 2 {
+		t.Fatalf("narrow card:\n%s", ansi.Strip(narrow))
+	}
+	// After the reset passes, stale usage shows no pace.
+	if strings.Contains(ansi.Strip(dashboard.renderAccount(subscription.Account{Windows: []subscription.Window{session}}, 100, loc, session.ResetsAt.Add(time.Minute))), paceMarker) {
+		t.Fatal("pace shown after reset")
+	}
+}

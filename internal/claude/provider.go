@@ -165,6 +165,10 @@ type transientError struct {
 
 func (e transientError) Error() string { return e.detail }
 
+// Claude's session limit lasts five hours from the first message; weekly
+// limits, including model-scoped ones, last seven days.
+const week = 7 * 24 * time.Hour
+
 type apiWindow struct {
 	Used  *float64   `json:"utilization"`
 	Reset *time.Time `json:"resets_at"`
@@ -237,10 +241,11 @@ func (p *Provider) fetch(ctx context.Context, token string) ([]subscription.Wind
 		if json.Unmarshal(raw[key], &w) != nil || w.Used == nil || *w.Used < 0 || *w.Used > 100 {
 			return nil, errors.New("Claude returned an invalid usage window")
 		}
-		label := "Current session"
+		label, length := "Current session", 5*time.Hour
 		if key == "seven_day" {
-			label = "Current week (all models)"
+			label, length = "Current week (all models)", week
 		} else if strings.HasPrefix(key, "seven_day_") {
+			length = week
 			model := strings.ReplaceAll(strings.TrimPrefix(key, "seven_day_"), "_", " ")
 			if len(model) > 0 {
 				model = strings.ToUpper(model[:1]) + model[1:]
@@ -250,6 +255,7 @@ func (p *Provider) fetch(ctx context.Context, token string) ([]subscription.Wind
 		v := subscription.Window{Label: label, Used: *w.Used}
 		if w.Reset != nil {
 			v.ResetsAt = *w.Reset
+			v.StartsAt = subscription.StartBefore(v.ResetsAt, length)
 		}
 		windows = append(windows, v)
 	}
@@ -278,6 +284,7 @@ func (p *Provider) fetch(ctx context.Context, token string) ([]subscription.Wind
 			w := subscription.Window{Label: "Current week (" + limit.Scope.Model.Name + ")", Used: *limit.Percent}
 			if limit.Reset != nil {
 				w.ResetsAt = *limit.Reset
+				w.StartsAt = subscription.StartBefore(w.ResetsAt, week)
 			}
 			found := false
 			for i, old := range windows {

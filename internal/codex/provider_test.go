@@ -34,6 +34,12 @@ func TestRateLimitWindows(t *testing.T) {
 		if v.Used == 15 && v.ResetsAt.Unix() != 1790000000 {
 			t.Fatal("wrong reset units")
 		}
+		if v.Used == 29 && v.StartsAt.Unix() != 1790005000-10080*60 {
+			t.Fatal("window start ignores its duration", v)
+		}
+		if v.ResetsAt.IsZero() != v.StartsAt.IsZero() {
+			t.Fatal("window start without a reset", v)
+		}
 	}
 	for _, label := range []string{"Current session (5h)", "Current week", "Current week (Code review)"} {
 		if !labels[label] {

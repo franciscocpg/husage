@@ -37,6 +37,10 @@ func TestUsageAPIAndScopedModelLimits(t *testing.T) {
 	if w[0].Used != 38 || w[1].Used != 48 || w[2].Used != 63 || w[2].Label != "Current week (Fable)" {
 		t.Fatalf("wrong windows %+v", w)
 	}
+	// The pace marker needs each window's start; a window without a reset has none.
+	if w[0].ResetsAt.Sub(w[0].StartsAt) != 5*time.Hour || !w[1].StartsAt.IsZero() || w[2].ResetsAt.Sub(w[2].StartsAt) != 7*24*time.Hour {
+		t.Fatalf("wrong window starts %+v", w)
+	}
 }
 
 func TestUsageIgnoresSevenDaySummariesWithoutUtilization(t *testing.T) {

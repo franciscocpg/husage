@@ -38,8 +38,9 @@ func (i identity) key() string { return fmt.Sprintf("cursor:%s:%d:%d", i.AuthID,
 func (i identity) valid() bool { return i.AuthID != "" || i.UserID > 0 }
 
 type usage struct {
-	BillingCycleEnd json.Number `json:"billingCycleEnd"` // protobuf int64: epoch milliseconds
-	Plan            *struct {
+	BillingCycleStart json.RawMessage `json:"billingCycleStart"` // Only places the pace marker; never fails a read.
+	BillingCycleEnd   json.Number     `json:"billingCycleEnd"`   // protobuf int64: epoch milliseconds
+	Plan              *struct {
 		TotalPercent *float64 `json:"totalPercentUsed"`
 		AutoPercent  *float64 `json:"autoPercentUsed"`
 		APIPercent   *float64 `json:"apiPercentUsed"`
@@ -63,6 +64,7 @@ func (u usage) windows() ([]subscription.Window, error) {
 			reset = time.UnixMilli(ms)
 		}
 	}
+	start := cycleStart(u.BillingCycleStart, reset)
 	var windows []subscription.Window
 	add := func(label string, percent *float64) error {
 		if percent == nil {
@@ -71,7 +73,7 @@ func (u usage) windows() ([]subscription.Window, error) {
 		if math.IsNaN(*percent) || math.IsInf(*percent, 0) || *percent < 0 {
 			return errors.New("Grok Build returned an invalid usage percentage.")
 		}
-		windows = append(windows, subscription.Window{Label: label, Used: *percent, ResetsAt: reset})
+		windows = append(windows, subscription.Window{Label: label, Used: *percent, StartsAt: start, ResetsAt: reset})
 		return nil
 	}
 	if u.Plan != nil {
@@ -99,6 +101,29 @@ func (u usage) windows() ([]subscription.Window, error) {
 		return nil, errors.New("Grok Build did not report percentage-based usage limits for this plan. Check cursor.com/dashboard for spend details.")
 	}
 	return windows, nil
+}
+
+// cycleStart reads the billing cycle start, expected like the end as epoch
+// milliseconds; RFC 3339 is accepted too. The cycle length varies by plan, so
+// without a valid start before the end no pace is shown rather than a guess.
+func cycleStart(raw json.RawMessage, end time.Time) time.Time {
+	if end.IsZero() || len(raw) == 0 {
+		return time.Time{}
+	}
+	var text string
+	if json.Unmarshal(raw, &text) != nil {
+		text = string(raw)
+	}
+	var start time.Time
+	if ms, err := strconv.ParseInt(text, 10, 64); err == nil && ms > 0 {
+		start = time.UnixMilli(ms)
+	} else if t, err := time.Parse(time.RFC3339, text); err == nil {
+		start = t
+	}
+	if start.IsZero() || !start.Before(end) || end.Sub(start) > 400*24*time.Hour {
+		return time.Time{}
+	}
+	return start
 }
 
 // These are read-only Connect RPCs used by the Cursor-era CLI's usage display. No agent
