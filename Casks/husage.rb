@@ -6,26 +6,26 @@ cask "husage" do
     end
   end
 
-  version "0.5.0"
+  version "0.5.1"
 
   on_macos do
     on_intel do
-      sha256 "67cc5578caf0f584e3591faad7c1f156d52e92924c6ba2c035a31cc39d1c9812"
+      sha256 "e378ebb4848b2d49a555e5622ec9f1afb9afbdb0c79e8290fdcf3430b572b1d4"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_darwin_amd64.tar.gz"
     end
     on_arm do
-      sha256 "80bc3b68568f6043d93095e393ba0e98737c17bec6a5f5a9fa4c9a7a2d91db86"
+      sha256 "a5ce0728175e60dc1c3a131d24d51caacae61a954e8a2923ff5e2c515549b710"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_darwin_arm64.tar.gz"
     end
   end
 
   on_linux do
     on_intel do
-      sha256 "c0faa049fdbb7b9243aeb8ca1a827b2e6b6f00a69b6145fd9bb0fced1d559a41"
+      sha256 "7faba121555af2fc9a33eab2a065e6108520f7c45ac2f38b119ddedf34fdebf4"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_linux_amd64.tar.gz"
     end
     on_arm do
-      sha256 "dd84eef598ef045aa3cd233da50d4f8c49c0d9dea20c79a1d62824c31625f043"
+      sha256 "435df5c25370aca63a10df5d4dea9459f6d06ef4f90cccfc98515ba161184151"
       url "https://github.com/franciscocpg/husage/releases/download/v#{version}/husage_#{version}_linux_arm64.tar.gz"
     end
   end
