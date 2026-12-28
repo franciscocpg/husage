@@ -415,7 +415,7 @@ func TestPaceMarkerShowsElapsedShareOfWindow(t *testing.T) {
 		t.Fatal("marker without a known window")
 	}
 
-	if got := paceText(session, now); got != "1h 8m of 5h" {
+	if got := paceText(session, now); got != "1h8m of 5h" {
 		t.Fatal(got)
 	}
 	if got := paceText(week, now); got != "day 2 of 7" {
@@ -431,7 +431,7 @@ func TestPaceMarkerShowsElapsedShareOfWindow(t *testing.T) {
 
 	a := subscription.Account{Name: "Max", Source: "Claude API", UpdatedAt: now, Windows: []subscription.Window{session, week, {Label: "Included usage", Used: 5, ResetsAt: week.ResetsAt}}}
 	view := ansi.Strip(dashboard.renderAccount(a, 100, loc, now))
-	for _, text := range []string{"Resets 8:20pm (America/Sao_Paulo) · " + paceMarker + " 1h 8m of 5h", "Resets Dec 20 at 1:20pm (America/Sao_Paulo) · " + paceMarker + " day 2 of 7"} {
+	for _, text := range []string{"Resets 8:20pm (America/Sao_Paulo) · " + paceMarker + " 1h8m of 5h", "Resets Dec 20 at 1:20pm (America/Sao_Paulo) · " + paceMarker + " day 2 of 7"} {
 		if !strings.Contains(view, text) {
 			t.Fatalf("missing %q:\n%s", text, view)
 		}
