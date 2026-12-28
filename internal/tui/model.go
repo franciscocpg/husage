@@ -694,7 +694,7 @@ func durationText(d time.Duration) string {
 	case minutes == 0:
 		return fmt.Sprintf("%dh", hours)
 	}
-	return fmt.Sprintf("%dh %dm", hours, minutes)
+	return fmt.Sprintf("%dh%dm", hours, minutes)
 }
 
 func resetText(t time.Time, loc *time.Location, now time.Time) string {
